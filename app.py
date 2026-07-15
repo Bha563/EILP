@@ -76,11 +76,19 @@ if st.button("✨ Explain") and topic:
     with st.spinner("Thinking like a professor... this takes a moment 🎓"):
         result = explainer_crew.kickoff(inputs={"topic": topic})
     st.session_state.history.append(topic)
-    raw_text = str(result)
-    questions = re.split(r'(?<=\?)\s+', raw_text)
-    output_html = "<div class='output-glass'>"
+
+    explanation = str(result.tasks_output[2])  # Formal Explainer's output
+    questions_raw = str(result.tasks_output[3])  # Gap Checker's output
+    questions = re.split(r'(?<=\?)\s+', questions_raw)
+
+    st.subheader("📘 Explanation")
+    output_html = f"<div class='output-glass'>{explanation}</div>"
+    st.markdown(output_html, unsafe_allow_html=True)
+
+    st.subheader("❓ Likely Follow-up Questions")
+    q_html = "<div class='output-glass'>"
     for q in questions:
         if q.strip():
-            output_html += f"<p>• {q.strip()}</p>"
-    output_html += "</div>"
-    st.markdown(output_html, unsafe_allow_html=True)
+            q_html += f"<p>• {q.strip()}</p>"
+    q_html += "</div>"
+    st.markdown(q_html, unsafe_allow_html=True)
